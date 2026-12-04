@@ -25,7 +25,6 @@ jobs:
 
       - name: Install Dependencies & Run Security Audit
         run: |
-          cd cron_scraper
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install pip-audit
@@ -44,5 +43,4 @@ jobs:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           ROTATING_PROXY_URL: ${{ secrets.ROTATING_PROXY_URL }}
         run: |
-          cd cron_scraper
-          python main.py
+          python backend/workers/job_sync_worker.py

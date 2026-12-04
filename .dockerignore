@@ -3,6 +3,7 @@
 .gitignore
 .github
 .pytest_cache
+.ruff_cache
 .coverage
 htmlcov/
 venv/
@@ -10,6 +11,16 @@ __pycache__/
 *.pyc
 *.pyo
 *.pyd
+
+# Frontend build caches (Stage 1 builds fresh inside Docker)
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/tsconfig.tsbuildinfo
+
+# Non-runtime workspace folders
+docs/
+monitoring/
 
 # Local secrets & temporary data
 .env

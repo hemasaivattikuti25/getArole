@@ -2,13 +2,8 @@
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
-  User,
   Edit3,
   Save,
-  Briefcase,
-  GraduationCap,
-  FolderGit2,
-  Sparkles,
   Plus,
   Trash2,
   ExternalLink,
@@ -16,18 +11,10 @@ import {
   UploadCloud,
   Eye,
   CheckCircle2,
-  Globe,
   X,
-  ChevronRight,
-  MapPin,
-  Mail,
-  Phone,
-  ShieldAlert,
-  Sliders,
-  DollarSign,
-  Building,
 } from "lucide-react";
 import { apiClient } from "@/lib/api-client";
+import { safeExternalUrl } from "@/lib/url-utils";
 
 interface ExperienceItem {
   company: string;
@@ -135,7 +122,9 @@ export default function ProfilePage() {
 
   const [resumeFileName, setResumeFileName] = useState<string>("");
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string>("");
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   // Quick inputs for skills
@@ -235,6 +224,41 @@ export default function ProfilePage() {
       if (storedFileName) {
         setResumeFileName(storedFileName);
       }
+
+      const hasAuth = Boolean(localStorage.getItem("firebase_id_token") || localStorage.getItem("firebase_uid"));
+      if (hasAuth) {
+        Promise.all([
+          apiClient.get("/user/profile").catch(() => null),
+          apiClient.get("/user/preferences").catch(() => null),
+        ]).then(([cloudProf, cloudPrefs]) => {
+          const cp = cloudProf as Partial<ProfileData> & { loc?: string } | null;
+          if (cp && typeof cp === "object" && Object.keys(cp).length > 0) {
+            setProfile((prev) => ({
+              ...prev,
+              ...cp,
+              name: cp.name || prev.name,
+              email: cp.email || prev.email,
+              phone: cp.phone || prev.phone,
+              headline: cp.headline || prev.headline,
+              location: cp.location || cp.loc || prev.location,
+              summary: cp.summary || prev.summary,
+              skills_languages: cp.skills_languages?.length ? cp.skills_languages : prev.skills_languages,
+              skills_frameworks: cp.skills_frameworks?.length ? cp.skills_frameworks : prev.skills_frameworks,
+              skills_cloud: cp.skills_cloud?.length ? cp.skills_cloud : prev.skills_cloud,
+              skills_tools: cp.skills_tools?.length ? cp.skills_tools : prev.skills_tools,
+              skills: cp.skills?.length ? cp.skills : prev.skills,
+              experience: cp.experience?.length ? cp.experience : prev.experience,
+              projects: cp.projects?.length ? cp.projects : prev.projects,
+              education: cp.education?.length ? cp.education : prev.education,
+              links: { ...prev.links, ...(cp.links || {}) },
+            }));
+          }
+          const cprefs = cloudPrefs as Partial<PreferencesData> | null;
+          if (cprefs && typeof cprefs === "object" && Object.keys(cprefs).length > 0) {
+            setPrefs((prev) => ({ ...prev, ...cprefs }));
+          }
+        });
+      }
     } catch (e) {
       console.warn("Error loading profile from storage:", e);
     }
@@ -268,6 +292,7 @@ export default function ProfilePage() {
   const handleSave = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     setLoading(true);
+    setSaveError("");
     try {
       const allSkills = Array.from(
         new Set([
@@ -345,7 +370,11 @@ export default function ProfilePage() {
       try {
         await apiClient.post("/user/profile", updatedProfile);
         await apiClient.post("/user/preferences", prefs);
-      } catch {}
+      } catch (cloudErr) {
+        console.warn("Cloud sync error:", cloudErr);
+        setSaveError("Saved locally, but cloud sync failed. Sign in or retry.");
+        return;
+      }
 
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 3500);
@@ -354,18 +383,86 @@ export default function ProfilePage() {
     }
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setUploading(true);
+    setSaveError("");
     setResumeFileName(file.name);
     localStorage.setItem("getarole_resume_filename", file.name);
 
-    // Auto-populate target name from file if empty
-    if (!profile.name) {
-      const cleanName = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ");
-      if (cleanName && cleanName.length > 3) {
-        setProfile((prev) => ({ ...prev, name: cleanName }));
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const parsed = (await apiClient.post("/parse-resume", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      })) as {
+        candidate_profile?: Partial<ProfileData> & {
+          skills?: string[];
+          links?: Partial<ProfileData["links"]>;
+        };
+        resume_data?: Record<string, unknown>;
+        resume_text?: string;
+      };
+
+      const cp = parsed?.candidate_profile;
+      if (cp) {
+        const incomingSkills = Array.isArray(cp.skills) ? cp.skills : [];
+        const langSet = new Set(["python", "java", "javascript", "typescript", "go", "golang", "rust", "c++", "c#", "c", "sql", "kotlin", "swift"]);
+        const fwSet = new Set(["react", "next.js", "vue", "angular", "fastapi", "django", "flask", "express", "node.js", "spring", "pytorch", "tensorflow"]);
+        const cloudSet = new Set(["aws", "gcp", "azure", "docker", "kubernetes", "k8s", "postgresql", "postgres", "mysql", "mongodb", "redis", "supabase", "terraform"]);
+
+        setProfile((prev) => {
+          const nextProfile: ProfileData = {
+            ...prev,
+            name: cp.name && cp.name !== "Candidate" ? cp.name : prev.name,
+            headline: cp.headline || prev.headline,
+            email: cp.email || prev.email,
+            phone: cp.phone || prev.phone,
+            location: cp.location || prev.location,
+            summary: cp.summary || prev.summary,
+            skills: incomingSkills.length ? Array.from(new Set([...prev.skills, ...incomingSkills])) : prev.skills,
+            skills_languages: incomingSkills.length
+              ? Array.from(new Set([...prev.skills_languages, ...incomingSkills.filter((s) => langSet.has(s.toLowerCase()))]))
+              : prev.skills_languages,
+            skills_frameworks: incomingSkills.length
+              ? Array.from(new Set([...prev.skills_frameworks, ...incomingSkills.filter((s) => fwSet.has(s.toLowerCase()))]))
+              : prev.skills_frameworks,
+            skills_cloud: incomingSkills.length
+              ? Array.from(new Set([...prev.skills_cloud, ...incomingSkills.filter((s) => cloudSet.has(s.toLowerCase()))]))
+              : prev.skills_cloud,
+            skills_tools: incomingSkills.length
+              ? Array.from(
+                  new Set([
+                    ...prev.skills_tools,
+                    ...incomingSkills.filter((s) => {
+                      const low = s.toLowerCase();
+                      return !langSet.has(low) && !fwSet.has(low) && !cloudSet.has(low);
+                    }),
+                  ])
+                )
+              : prev.skills_tools,
+            experience: cp.experience?.length ? cp.experience : prev.experience,
+            projects: cp.projects?.length ? cp.projects : prev.projects,
+            education: cp.education?.length ? cp.education : prev.education,
+            links: { ...prev.links, ...(cp.links || {}) },
+          };
+          localStorage.setItem("getarole_profile", JSON.stringify(nextProfile));
+          return nextProfile;
+        });
       }
+
+      if (parsed?.resume_data) {
+        localStorage.setItem("getarole_resume_v2", JSON.stringify(parsed.resume_data));
+      }
+      setSavedSuccess(true);
+      setTimeout(() => setSavedSuccess(false), 3500);
+    } catch (err) {
+      console.error("Resume upload parse error:", err);
+      setSaveError("Could not parse the uploaded resume. Please upload a valid PDF, DOCX, or TXT file.");
+    } finally {
+      setUploading(false);
+      e.target.value = "";
     }
   };
 
@@ -404,37 +501,6 @@ export default function ProfilePage() {
     setProfile({ ...profile, education: [...(profile.education || []), newEdu] });
     setNewEdu({ school: "", degree: "", year: "", grade: "", coursework: "" });
     setIsEduModalOpen(false);
-  };
-
-  const handleDeleteAllData = () => {
-    if (window.confirm("Are you sure you want to reset all profile data? This will clear all stored skills and dossier information.")) {
-      localStorage.removeItem("getarole_profile");
-      localStorage.removeItem("getarole_prefs");
-      localStorage.removeItem("getarole_resume_v2");
-      localStorage.removeItem("getarole_resume_filename");
-      setProfile({
-        name: "",
-        headline: "",
-        email: "",
-        phone: "",
-        city: "",
-        location: "",
-        summary: "",
-        skills_languages: [],
-        skills_frameworks: [],
-        skills_cloud: [],
-        skills_tools: [],
-        skills: [],
-        experience: [],
-        projects: [],
-        education: [],
-        certifications: [],
-        achievements: [],
-        links: { github: "", linkedin: "", portfolio: "" },
-      });
-      setResumeFileName("");
-      alert("All local profile and dossier data have been reset.");
-    }
   };
 
   const candidateInitial = (profile.name || "User").trim().charAt(0).toUpperCase();
@@ -618,7 +684,7 @@ export default function ProfilePage() {
             <input
               type="file"
               ref={fileInputRef}
-              accept=".pdf,.docx,.doc,.txt"
+              accept=".pdf,.docx,.txt"
               onChange={handleFileUpload}
               className="hidden"
             />
@@ -638,10 +704,11 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                disabled={uploading}
+                className="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer disabled:opacity-60"
               >
                 <UploadCloud className="w-3.5 h-3.5" />
-                <span>Upload</span>
+                <span>{uploading ? "Parsing..." : "Upload"}</span>
               </button>
               <button
                 type="button"
@@ -671,6 +738,12 @@ export default function ProfilePage() {
               <span>Profile & LaTeX resume synchronized!</span>
             </div>
           )}
+
+          {saveError && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold">
+              {saveError}
+            </div>
+          )}
         </aside>
 
         {/* ── RIGHT COLUMN: DETAILED DOSSIER SECTIONS ── */}
@@ -681,7 +754,7 @@ export default function ProfilePage() {
             <input
               type="file"
               ref={heroFileInputRef}
-              accept=".pdf,.docx,.doc,.txt"
+              accept=".pdf,.docx,.txt"
               onChange={handleFileUpload}
               className="hidden"
             />
@@ -995,14 +1068,14 @@ export default function ProfilePage() {
                         </div>
 
                         <div className="flex items-center gap-3 pt-2 border-t border-slate-100 text-xs font-bold text-blue-600">
-                          {proj.demo && (
-                            <a href={proj.demo} target="_blank" rel="noreferrer" className="hover:underline flex items-center gap-1">
+                          {proj.demo && safeExternalUrl(proj.demo) !== "#" && (
+                            <a href={safeExternalUrl(proj.demo)} target="_blank" rel="noreferrer" className="hover:underline flex items-center gap-1">
                               <span>Live Demo</span>
                               <ExternalLink className="w-3 h-3" />
                             </a>
                           )}
-                          {proj.github && (
-                            <a href={proj.github} target="_blank" rel="noreferrer" className="hover:underline flex items-center gap-1">
+                          {proj.github && safeExternalUrl(proj.github) !== "#" && (
+                            <a href={safeExternalUrl(proj.github)} target="_blank" rel="noreferrer" className="hover:underline flex items-center gap-1">
                               <span>GitHub</span>
                               <ExternalLink className="w-3 h-3" />
                             </a>

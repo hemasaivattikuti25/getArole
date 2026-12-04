@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Job } from "@/lib/types";
 import { extractSkillStrings } from "@/lib/skills-utils";
 import { openLinkedInReferralSearch, openLinkedInJobSearch } from "@/lib/linkedin-utils";
+import { safeExternalUrl } from "@/lib/url-utils";
 
 import Link from "next/link";
 import {
@@ -15,9 +16,6 @@ import {
   MapPin,
   ExternalLink,
   X,
-  Users,
-  Briefcase,
-  GraduationCap,
 } from "lucide-react";
 
 interface JobDrawerProps {
@@ -171,7 +169,7 @@ export default function JobDrawer({ job, isOpen, onClose }: JobDrawerProps) {
               <div className="flex flex-wrap items-center gap-3 mb-8 pb-6 border-b border-slate-200/80">
                 {/* 1. Primary Apply Button */}
                 <a
-                  href={job.url}
+                  href={safeExternalUrl(job.url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`flex-1 min-w-[170px] py-3 px-5 text-white text-center rounded-xl font-bold text-sm shadow-md transition-all inline-flex items-center justify-center gap-2 ${

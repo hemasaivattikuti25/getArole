@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { Suspense, useState, useMemo, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { Search, X, Bookmark, RotateCcw } from "lucide-react";
 import { Job } from "@/lib/types";
 import { SYNONYM_MAP } from "@/lib/linkedin-utils";
 import ExploreFilters, { ExploreFiltersState } from "./components/ExploreFilters";
 import JobCard from "./components/JobCard";
 import JobDrawer from "./components/JobDrawer";
-import { useJobs } from "./hooks/useJobs";
+import { useJobs } from "@/hooks/useJobs";
 
 interface PopularTag {
   label: string;
@@ -25,18 +26,40 @@ const POPULAR_TAGS: PopularTag[] = [
   { label: "Fullstack", icon: "💻", query: "Fullstack" },
 ];
 
-export default function ExplorePage() {
-  const [filters, setFilters] = useState<ExploreFiltersState>({
-    locations: [],
-    roles: [],
-    experience: [],
-    workplaceType: [],
-  });
+function parseParamList(rawValues: string[]): string[] {
+  return rawValues
+    .flatMap((v) => v.split(","))
+    .map((v) => v.trim())
+    .filter(Boolean);
+}
 
-  const [searchQuery, setSearchQuery] = useState("");
+function ExploreContent() {
+  const searchParams = useSearchParams();
+  const initialQuery = searchParams.get("q") || searchParams.get("query") || "";
+
+  const [filters, setFilters] = useState<ExploreFiltersState>(() => ({
+    locations: parseParamList(searchParams.getAll("location")),
+    roles: parseParamList(searchParams.getAll("role")),
+    experience: parseParamList(searchParams.getAll("experience")),
+    workplaceType: parseParamList(searchParams.getAll("workplaceType")),
+  }));
+
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [sortBy, setSortBy] = useState<"match" | "newest" | "company">("match");
   const [savedNotice, setSavedNotice] = useState(false);
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
+
+  useEffect(() => {
+    const q = searchParams.get("q") || searchParams.get("query") || "";
+    const locs = parseParamList(searchParams.getAll("location"));
+    const roles = parseParamList(searchParams.getAll("role"));
+    const exp = parseParamList(searchParams.getAll("experience"));
+    const wp = parseParamList(searchParams.getAll("workplaceType"));
+    if (q) setSearchQuery(q);
+    if (locs.length || roles.length || exp.length || wp.length) {
+      setFilters({ locations: locs, roles, experience: exp, workplaceType: wp });
+    }
+  }, [searchParams]);
 
   const { jobs, loading, error } = useJobs(filters);
 
@@ -283,5 +306,19 @@ export default function ExplorePage() {
         onClose={() => setSelectedJob(null)}
       />
     </div>
+  );
+}
+
+export default function ExplorePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+          <div className="h-32 w-full bg-white/60 rounded-2xl border border-slate-200/60 animate-pulse" />
+        </div>
+      }
+    >
+      <ExploreContent />
+    </Suspense>
   );
 }

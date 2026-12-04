@@ -2352,16 +2352,16 @@
 <div class="acc-arrow">›</div>
 </div>
 <div class="pn-acc" id="panel-header" style="display: flex;">
-<div class="fg"><label>Full Name</label><input class="fi" id="ffn" oninput="ud('header','name',this.value)" placeholder="e.g. HEMASAI VATTIKUTI"/></div>
+<div class="fg"><label>Full Name</label><input class="fi" id="ffn" oninput="ud('header','name',this.value)" placeholder="e.g. Alex Developer"/></div>
 <div class="fr2">
-<div class="fg"><label>Phone Number</label><input class="fi" id="fph" oninput="ud('header','phone',this.value)" placeholder="e.g., +91 79937 40469"/></div>
-<div class="fg"><label>Email Address</label><input class="fi" id="fem" oninput="ud('header','email',this.value)" placeholder="hemasaivattikuti2727@gmail.com" type="email"/></div>
+<div class="fg"><label>Phone Number</label><input class="fi" id="fph" oninput="ud('header','phone',this.value)" placeholder="e.g., +1 555-010-2026"/></div>
+<div class="fg"><label>Email Address</label><input class="fi" id="fem" oninput="ud('header','email',this.value)" placeholder="alex@example.com" type="email"/></div>
 </div>
 <div class="fr2">
-<div class="fg"><label>LinkedIn Handle / URL</label><input class="fi" id="fli" oninput="ud('header','linkedin',this.value)" placeholder="linkedin.com/in/hemasaivattikuti"/></div>
-<div class="fg"><label>GitHub Handle / URL</label><input class="fi" id="fgh" oninput="ud('header','github',this.value)" placeholder="github.com/hemasaivattikuti"/></div>
+<div class="fg"><label>LinkedIn Handle / URL</label><input class="fi" id="fli" oninput="ud('header','linkedin',this.value)" placeholder="linkedin.com/in/alex-developer"/></div>
+<div class="fg"><label>GitHub Handle / URL</label><input class="fi" id="fgh" oninput="ud('header','github',this.value)" placeholder="github.com/alex-developer"/></div>
 </div>
-<div class="fg"><label>Personal Portfolio / Website</label><input class="fi" id="fpo" oninput="ud('header','portfolio',this.value)" placeholder="mithralife.dev"/></div>
+<div class="fg"><label>Personal Portfolio / Website</label><input class="fi" id="fpo" oninput="ud('header','portfolio',this.value)" placeholder="alexdeveloper.dev"/></div>
 </div></div><div class="acc-item">
 <div class="acc-header" onclick="toggleAcc('summary', this)">
 <div class="drag-handle">⋮⋮</div>
@@ -2614,92 +2614,59 @@
 
     let R = {
       header: {
-        name: 'HEMASAI VATTIKUTI',
-        phone: '+91 79937 40469',
-        email: 'hemasaivattikuti2727@gmail.com',
-        linkedin: 'linkedin.com/in/hemasaivattikuti',
-        github: 'github.com/hemasaivattikuti',
-        portfolio: 'mithralife.dev'
+        name: 'Alex Developer',
+        phone: '+1 555-010-2026',
+        email: 'alex@example.com',
+        linkedin: 'linkedin.com/in/alex-developer',
+        github: 'github.com/alex-developer',
+        portfolio: 'alexdeveloper.dev'
       },
       summary: {
-        text: 'Final-year CSE student at VIT-AP. Interned at DRDO (Ministry of Defence) building distributed defence infrastructure with sub-10s failover. Founder of Mithra Life OS — AI productivity platform with 941 authenticated users. Stack: Python, FastAPI, PostgreSQL, LLMs, RAG.'
+        text: 'Backend & Applied AI Engineer experienced in building resilient distributed APIs, semantic retrieval pipelines, and high-availability cloud services. Stack: Python, FastAPI, PostgreSQL, Docker, LLMs, RAG.'
       },
       skills: [
-        { label: 'Languages', items: 'Python, JavaScript, SQL' },
-        { label: 'AI / LLMs', items: 'RAG Pipelines, Agentic AI, Vector Embeddings, Semantic Search, Gemini API, Groq API, ONNX Runtime, pgvector, Qdrant, Prompt Engineering' },
-        { label: 'Backend', items: 'FastAPI, Async Python, Pydantic v2, JWT, RBAC, Rate Limiting, Uvicorn, REST APIs' },
-        { label: 'Databases', items: 'PostgreSQL, MongoDB (Replica Sets, Aggregation Pipelines), Neon, Supabase, pgvector, Qdrant' },
-        { label: 'DevOps', items: 'Docker · Docker Compose · Linux · Render · Nginx · Playwright · Git · Vercel · Row-Level Security' }
+        { label: 'Languages', items: 'Python, TypeScript, JavaScript, SQL' },
+        { label: 'AI / LLMs', items: 'RAG Pipelines, Vector Embeddings, Semantic Search, ONNX Runtime, pgvector, Prompt Engineering' },
+        { label: 'Backend', items: 'FastAPI, Async Python, Pydantic v2, JWT, RBAC, Rate Limiting, REST APIs' },
+        { label: 'Databases', items: 'PostgreSQL, MongoDB, Redis, Supabase, pgvector' },
+        { label: 'DevOps', items: 'Docker, Docker Compose, Linux, Nginx, Playwright, Git, CI/CD' }
       ],
       experience: [
         {
-          company: 'Defence Research and Development Laboratory (DRDL – DRDO)',
-          title: 'Project Intern · Backend & Distributed Systems · Hyderabad, India',
-          start_month: 'Aug',
-          start_year: '2025',
-          end_month: 'Nov',
-          end_year: '2025',
-          is_current: false,
-          dates: 'Aug – Nov 2025',
-          bullets: [
-            'Built a high-availability backend for DAMS v3.0 by architecting a 3-node MongoDB Replica Set with automatic PRIMARY election and sub-10s failover under Scientist E, Ministry of Defence',
-            'Built async FastAPI backend with JWT, bcrypt, RBAC, IP-rate limiting (100 req/min via slowapi), Pydantic v2 validation, and 60s TTL caching; MongoDB aggregation pipelines for inventory analytics and live DB health via serverStatus',
-            'Containerised 5 services (3 DB nodes + FastAPI + Nginx/React) with Docker Compose; health monitors poll CPU/DB every 30s and auto-trigger failover on threshold breach'
-          ]
-        },
-        {
-          company: 'Orion Movers, New Zealand · Live',
-          title: 'Full-Stack Developer (Remote)',
+          company: 'Acme Cloud Systems',
+          title: 'Software Engineer · Backend & Distributed Systems',
           start_month: 'Jun',
-          start_year: '2026',
-          end_month: 'Jul',
-          end_year: '2026',
-          is_current: false,
-          dates: 'Jun – Jul 2026',
+          start_year: '2024',
+          end_month: 'Present',
+          end_year: '',
+          is_current: true,
+          dates: 'Jun 2024 – Present',
           bullets: [
-            'Automated quote-to-lead pipeline: form submission triggers email notification and CRM entry simultaneously with zero manual client intervention post-launch',
-            'Deep technical SEO (Open Graph, Twitter Card, geo/ICBM meta, canonical tags) — site ranks first page on Google for target NZ search queries within weeks of launch',
-            'Sole developer delivering a production commercial web application using Next.js (Vercel), FastAPI (Render), Supabase, Resend API, and CRM integration'
+            'Architected async FastAPI microservices with JWT authentication, sliding-window rate limiting, and L1 write-through caching, reducing p95 latency by 42%',
+            'Containerized multi-service API and worker pipelines with Docker Compose and automated zero-downtime health checks'
           ]
         }
       ],
       projects: [
         {
-          name: 'Mithra Life OS',
-          liveLink: 'https://mithralife.dev',
-          githubLink: 'https://github.com/hemasaivattikuti/mithra-os',
+          name: 'Semantic Job Discovery Engine',
+          liveLink: 'https://alexdeveloper.dev',
+          githubLink: 'https://github.com/alex-developer/job-discovery',
           start_year: '2025',
           is_current: true,
           dates: '2025 – Present',
-          stack: 'React · FastAPI · Neon PostgreSQL · Firebase Auth · pgvector · Docker · Capacitor',
+          stack: 'FastAPI · Next.js · PostgreSQL · FastEmbed ONNX · Docker',
           bullets: [
-            'Offline-first sync engine: bidirectional last-write-wins merge, deduplicated localStorage queue, exponential backoff (30s cap with jitter), real fetch health ping every 30s',
-            'Cut Gemini API costs via client-side classifier (regex + 4-hour TTL cache); custom Pydantic-to-Gemini $ref resolver; dual-model strategy (Flash/Pro) with Python fallback on outages',
-            'Built and launched full-stack AI productivity platform with 941 authenticated Firebase users with zero marketing spend'
-          ]
-        },
-        {
-          name: 'VITAp-UniOS',
-          liveLink: 'https://vitap-unios.live',
-          githubLink: 'https://github.com/hemasaivattikuti/vitap-unios',
-          start_year: '2026',
-          dates: '2026',
-          stack: 'FastAPI · Qdrant · FastEmbed (ONNX) · Groq Llama-3 · Playwright',
-          bullets: [
-            'Production RAG campus assistant: 955.5K LLM tokens processed (Groq Console, last 30 days), 240+ daily API requests across 30 consecutive days — runs within Render\'s 512MB RAM replacing PyTorch with FastEmbed ONNX (MiniLM-L6-v2); binaries pre-cached for zero cold-download startups',
-            'Parallel hybrid retrieval (vector + lexical scroll) with term-frequency reranking (+0.30 title, +0.075 body); false-positive filter and campus isolation scope eliminate cross-campus hallucination entirely',
-            'Authority-aware Playwright crawler with midnight rebuild pipeline and automated RAG evaluation suite (evaluate_rag.py) running score threshold and keyword checks on every nightly rebuild'
+            'Built 384-d local ONNX cosine ranking pipeline with pgvector hybrid retrieval and deterministic ATS scoring',
+            'Implemented offline-capable state synchronization with exponential backoff and structured telemetry'
           ]
         }
       ],
       achievements: [
-        { text: '4th Place — Google Cloud Hackathon (GoogleDevs Sprint 2K25) · VIT-AP · 486 participants · Mar 2025' },
-        { text: '7th Place — Simverse Hackathon · VIT-AP University · 200+ participants · Jan 2026' }
+        { text: 'Finalist — Annual Cloud Engineering Hackathon · 2025' }
       ],
       certifications: [
-        { name: 'AI Agents and Agentic AI with Python & Generative AI', issuer: 'Vanderbilt University (Coursera)', date: 'Oct 2025' },
-        { name: 'Advanced Learning Algorithms', issuer: 'Stanford / DeepLearning.AI', date: 'Jul 2025' },
-        { name: 'Supervised ML: Regression & Classification', issuer: 'Stanford / DeepLearning.AI', date: 'Apr 2025' }
+        { name: 'Distributed Systems & Cloud Architecture', issuer: 'Coursera', date: '2025' }
       ],
       education: [
         {
@@ -3223,10 +3190,10 @@ ${r.header?.name || 'Candidate Name'}`
 
       const contacts = [
         h.phone && `<span class="lr-contact-item"><svg class="lr-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>${esc(h.phone)}</span>`,
-        h.email && `<span class="lr-contact-item"><svg class="lr-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><a href="mailto:${esc(h.email)}">${esc(h.email)}</a></span>`,
-        h.linkedin && `<span class="lr-contact-item"><svg class="lr-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg><a href="${h.linkedin.startsWith('http') ? esc(h.linkedin) : 'https://' + esc(h.linkedin)}" target="_blank" rel="noopener noreferrer">LinkedIn</a></span>`,
-        h.github && `<span class="lr-contact-item"><svg class="lr-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><a href="${h.github.startsWith('http') ? esc(h.github) : 'https://' + esc(h.github)}" target="_blank" rel="noopener noreferrer">GitHub</a></span>`,
-        h.portfolio && `<span class="lr-contact-item"><svg class="lr-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><a href="${h.portfolio.startsWith('http') ? esc(h.portfolio) : 'https://' + esc(h.portfolio)}" target="_blank" rel="noopener noreferrer">Portfolio</a></span>`
+        h.email && safeHref(h.email, true) !== '#' && `<span class="lr-contact-item"><svg class="lr-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><a href="${esc(safeHref(h.email, true))}">${esc(h.email)}</a></span>`,
+        h.linkedin && safeHref(h.linkedin) !== '#' && `<span class="lr-contact-item"><svg class="lr-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg><a href="${esc(safeHref(h.linkedin))}" target="_blank" rel="noopener noreferrer">LinkedIn</a></span>`,
+        h.github && safeHref(h.github) !== '#' && `<span class="lr-contact-item"><svg class="lr-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><a href="${esc(safeHref(h.github))}" target="_blank" rel="noopener noreferrer">GitHub</a></span>`,
+        h.portfolio && safeHref(h.portfolio) !== '#' && `<span class="lr-contact-item"><svg class="lr-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><a href="${esc(safeHref(h.portfolio))}" target="_blank" rel="noopener noreferrer">Portfolio</a></span>`
       ].filter(Boolean);
 
       if (docMode === 'cover_letter') {
@@ -3234,33 +3201,33 @@ ${r.header?.name || 'Candidate Name'}`
         const paragraphs = (cl.body || '').split('\n\n').filter(Boolean);
 
         container.innerHTML = `
-      <div class="latex-doc ${R.template || 'classic'}">
+      <div class="latex-doc ${esc(R.template || 'classic')}">
         <!-- Letterhead -->
         <div class="cl-header-box">
-          <div class="lr-name" style="font-size:24pt;text-align:center;">${h.name || 'Your Full Name'}</div>
+          <div class="lr-name" style="font-size:24pt;text-align:center;">${esc(h.name || 'Your Full Name')}</div>
           <div class="lr-contacts" style="text-align:center;">${contacts.join('<span class="lr-contact-sep">|</span>') || '<span>Email · Phone · Location</span>'}</div>
         </div>
 
         <!-- Date & Addressee -->
         <div class="cl-meta-block">
-          <div><strong>Date:</strong> ${cl.date || new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</div>
-          <div style="margin-top:6px;"><strong>To:</strong> ${cl.manager || 'Hiring Team'}</div>
-          <div><strong>Company:</strong> ${cl.company || 'Target Organization'}</div>
-          <div><strong>Subject:</strong> Application for ${cl.role || 'Open Position'}</div>
+          <div><strong>Date:</strong> ${esc(cl.date || new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }))}</div>
+          <div style="margin-top:6px;"><strong>To:</strong> ${esc(cl.manager || 'Hiring Team')}</div>
+          <div><strong>Company:</strong> ${esc(cl.company || 'Target Organization')}</div>
+          <div><strong>Subject:</strong> Application for ${esc(cl.role || 'Open Position')}</div>
         </div>
 
         <!-- Letter Body -->
-        <div class="cl-salutation">Dear ${cl.manager || 'Hiring Team'},</div>
+        <div class="cl-salutation">Dear ${esc(cl.manager || 'Hiring Team')},</div>
 
         ${paragraphs.map(p => {
           if (p.startsWith('Dear ') || p.startsWith('Sincerely,') || p === h.name) return '';
-          return `<p class="cl-body-p">${formatBulletBold(p)}</p>`;
+          return `<p class="cl-body-p">${formatBulletBold(esc(p))}</p>`;
         }).join('')}
 
         <!-- Sign-off -->
         <div class="cl-signoff">
           <div>Sincerely,</div>
-          <div class="cl-signoff-name">${h.name || 'Candidate Name'}</div>
+          <div class="cl-signoff-name">${esc(h.name || 'Candidate Name')}</div>
         </div>
       </div>
     `;
@@ -3295,8 +3262,8 @@ ${r.header?.name || 'Candidate Name'}`
                   <div>
                     <span class="lr-org">${esc(p.name)}</span>
                     <span class="lr-links">
-                      ${p.liveLink ? ` · <a href="${esc(p.liveLink)}" target="_blank" rel="noopener noreferrer">Live</a>` : ''}
-                      ${p.githubLink ? ` · <a href="${esc(p.githubLink)}" target="_blank" rel="noopener noreferrer">GitHub</a>` : ''}
+                      ${p.liveLink && safeHref(p.liveLink) !== '#' ? ` · <a href="${esc(safeHref(p.liveLink))}" target="_blank" rel="noopener noreferrer">Live</a>` : ''}
+                      ${p.githubLink && safeHref(p.githubLink) !== '#' ? ` · <a href="${esc(safeHref(p.githubLink))}" target="_blank" rel="noopener noreferrer">GitHub</a>` : ''}
                     </span>
                   </div>
                   <span class="lr-date">${esc(getFormattedDate(p))}</span>
@@ -3378,7 +3345,7 @@ ${r.header?.name || 'Candidate Name'}`
         ${R.summary && R.summary.text ? `
         <div class="lr-sec">
           <div class="lr-sec-title">Summary</div>
-          <div class="lr-summary-text">${R.summary.text}</div>
+          <div class="lr-summary-text">${esc(R.summary.text)}</div>
         </div>` : ''}
 
         <!-- 3. TECHNICAL SKILLS -->
@@ -3642,7 +3609,24 @@ ${r.header?.name || 'Candidate Name'}`
       if (n === 'ats') uAts();
     }
 
-    function esc(s) { return (s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+    function safeHref(raw, isEmail = false) {
+      if (!raw || typeof raw !== 'string') return '#';
+      const trimmed = raw.trim();
+      if (!trimmed) return '#';
+      if (isEmail) {
+        return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(trimmed) ? 'mailto:' + encodeURIComponent(trimmed) : '#';
+      }
+      const normalized = /^https?:\/\//i.test(trimmed)
+        ? trimmed
+        : (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(trimmed) && !trimmed.includes(':') ? 'https://' + trimmed : trimmed);
+      try {
+        const u = new URL(normalized);
+        if (u.protocol === 'http:' || u.protocol === 'https:') return u.toString();
+      } catch (_) {}
+      return '#';
+    }
 
     /* Form Dynamic Lists */
     function addExp() {
@@ -3905,7 +3889,7 @@ ${r.header?.name || 'Candidate Name'}`
           <div class="ai-variation-card">
             <div class="ai-var-header">
               <span class="ai-var-tag ai-tag-star">🌟 STAR Format (Quantified Impact)</span>
-              <button class="ai-btn-apply" onclick="applyBulletVariation('${esc(data.star || data.enhanced).replace(/'/g, "\\'")}')">Apply This</button>
+              <button class="ai-btn-apply" data-apply-bullet="${esc(data.star || data.enhanced)}">Apply This</button>
             </div>
             <div class="ai-var-text">${esc(data.star || data.enhanced)}</div>
           </div>
@@ -3914,7 +3898,7 @@ ${r.header?.name || 'Candidate Name'}`
           <div class="ai-variation-card">
             <div class="ai-var-header">
               <span class="ai-var-tag ai-tag-tech">🚀 Technical Depth &amp; Scale</span>
-              <button class="ai-btn-apply" onclick="applyBulletVariation('${esc(data.technical || data.enhanced).replace(/'/g, "\\'")}')">Apply This</button>
+              <button class="ai-btn-apply" data-apply-bullet="${esc(data.technical || data.enhanced)}">Apply This</button>
             </div>
             <div class="ai-var-text">${esc(data.technical || data.enhanced)}</div>
           </div>
@@ -3923,7 +3907,7 @@ ${r.header?.name || 'Candidate Name'}`
           <div class="ai-variation-card">
             <div class="ai-var-header">
               <span class="ai-var-tag ai-tag-concise">🎯 Crisp ATS Executive</span>
-              <button class="ai-btn-apply" onclick="applyBulletVariation('${esc(data.concise || data.enhanced).replace(/'/g, "\\'")}')">Apply This</button>
+              <button class="ai-btn-apply" data-apply-bullet="${esc(data.concise || data.enhanced)}">Apply This</button>
             </div>
             <div class="ai-var-text">${esc(data.concise || data.enhanced)}</div>
           </div>
@@ -3935,7 +3919,7 @@ ${r.header?.name || 'Candidate Name'}`
           <div class="ai-variation-card">
             <div class="ai-var-header">
               <span class="ai-var-tag ai-tag-star">🌟 Personalized Bullet</span>
-              <button class="ai-btn-apply" onclick="applyBulletVariation('${esc(fallbackText).replace(/'/g, "\\'")}')">Apply This</button>
+              <button class="ai-btn-apply" data-apply-bullet="${esc(fallbackText)}">Apply This</button>
             </div>
             <div class="ai-var-text">${esc(fallbackText)}</div>
           </div>
@@ -4008,22 +3992,21 @@ ${r.header?.name || 'Candidate Name'}`
 
         resultsDiv.innerHTML = summaries.map((sumText, idx) => `
           <div style="background:#fff;border:1.5px solid var(--bd);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px;">
-            <div style="font-size:11px;font-weight:800;color:var(--pr);">OPTION ${idx + 1} (${selectedSummaryStyle.toUpperCase()}${customPrompt ? ' · PERSONALIZED' : ''})</div>
+            <div style="font-size:11px;font-weight:800;color:var(--pr);">OPTION ${idx + 1} (${esc(selectedSummaryStyle.toUpperCase())}${customPrompt ? ' · PERSONALIZED' : ''})</div>
             <div style="font-size:12.5px;line-height:1.5;color:var(--tx);">${esc(sumText)}</div>
-            <button class="ai-btn-apply" onclick="applySummaryOption('${esc(sumText).replace(/'/g, "\\'")}')">Apply This Summary</button>
+            <button class="ai-btn-apply" data-apply-summary="${esc(sumText)}">Apply This Summary</button>
           </div>
         `).join('');
       } catch (e) {
         console.warn('[AI Summary notice]', e);
         const candRole = (R.header && R.header.title) || 'Software Engineer';
-        const candName = (R.header && R.header.name) || 'Candidate';
         const fallback1 = `High-impact ${candRole} with proven expertise in architecting resilient web applications, modern APIs, and data-driven systems. Adept at cross-functional collaboration, agile execution, and driving measurable engineering results.`;
         const fallback2 = `Results-oriented ${candRole} skilled in modern full-stack development, cloud-native deployments, and clean software design patterns. Passionate about solving complex engineering challenges with high performance and scalable code.`;
         resultsDiv.innerHTML = [fallback1, fallback2].map((sumText, idx) => `
           <div style="background:#fff;border:1.5px solid var(--bd);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px;">
-            <div style="font-size:11px;font-weight:800;color:var(--pr);">OPTION ${idx + 1} (${selectedSummaryStyle.toUpperCase()} · INSTANT)</div>
+            <div style="font-size:11px;font-weight:800;color:var(--pr);">OPTION ${idx + 1} (${esc(selectedSummaryStyle.toUpperCase())} · INSTANT)</div>
             <div style="font-size:12.5px;line-height:1.5;color:var(--tx);">${esc(sumText)}</div>
-            <button class="ai-btn-apply" onclick="applySummaryOption('${esc(sumText).replace(/'/g, "\\'")}')">Apply This Summary</button>
+            <button class="ai-btn-apply" data-apply-summary="${esc(sumText)}">Apply This Summary</button>
           </div>
         `).join('');
       }
@@ -4078,7 +4061,7 @@ ${r.header?.name || 'Candidate Name'}`
                   <strong style="font-size:12px;color:var(--tx);">${esc(sg.category)}:</strong>
                   <span style="font-size:12px;color:var(--txm);margin-left:4px;">${esc(sg.skills)}</span>
                 </div>
-                <button class="ai-quick-btn" style="background:var(--pr);color:#fff;border:none;" onclick="addSkillSuggestionToResume('${esc(sg.category).replace(/'/g, "\\'")}', '${esc(sg.skills).replace(/'/g, "\\'")}')">+ Add Group</button>
+                <button class="ai-quick-btn" style="background:var(--pr);color:#fff;border:none;" data-skill-category="${esc(sg.category)}" data-skill-items="${esc(sg.skills)}">+ Add Group</button>
               </div>
             `).join('')}
           </div>
@@ -4107,7 +4090,7 @@ ${r.header?.name || 'Candidate Name'}`
                   <strong style="font-size:12px;color:var(--tx);">${esc(sg.category)}:</strong>
                   <span style="font-size:12px;color:var(--txm);margin-left:4px;">${esc(sg.skills)}</span>
                 </div>
-                <button class="ai-quick-btn" style="background:var(--pr);color:#fff;border:none;" onclick="addSkillSuggestionToResume('${esc(sg.category).replace(/'/g, "\\'")}', '${esc(sg.skills).replace(/'/g, "\\'")}')">+ Add Group</button>
+                <button class="ai-quick-btn" style="background:var(--pr);color:#fff;border:none;" data-skill-category="${esc(sg.category)}" data-skill-items="${esc(sg.skills)}">+ Add Group</button>
               </div>
             `).join('')}
           </div>
@@ -4313,7 +4296,7 @@ ${r.header?.name || 'Candidate Name'}`
               <div style="background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:12px;margin-top:4px;">
                 <div style="font-size:11.5px;font-weight:800;color:var(--pr);margin-bottom:4px;">PERSONALIZED TAILORED SUMMARY:</div>
                 <div style="font-size:12.5px;line-height:1.5;color:var(--tx);">${esc(summary)}</div>
-                <button class="ai-btn-apply" style="margin-top:8px;" onclick="applySummaryOption('${esc(summary).replace(/'/g, "\\'")}')">Apply to Resume</button>
+                <button class="ai-btn-apply" style="margin-top:8px;" data-apply-summary="${esc(summary)}">Apply to Resume</button>
               </div>
             ` : ''}
 
@@ -4579,12 +4562,12 @@ ${r.header?.name || 'Candidate Name'}`
       const whyList = document.getElementById('why-breakdown-list');
       if (whyList) {
         whyList.innerHTML = breakdowns.map(item => `
-          <div class="why-item ${item.status}">
+          <div class="why-item ${esc(item.status)}">
             <div class="why-item-top">
-              <span class="why-item-title">${item.title}</span>
-              <span class="why-item-pts">${item.pts}</span>
+              <span class="why-item-title">${esc(item.title)}</span>
+              <span class="why-item-pts">${esc(item.pts)}</span>
             </div>
-            <div class="why-item-desc">${item.desc}</div>
+            <div class="why-item-desc">${esc(item.desc)}</div>
           </div>
         `).join('');
       }
@@ -4596,8 +4579,8 @@ ${r.header?.name || 'Candidate Name'}`
           <div class="checklist-row">
             <span class="checklist-check ${c.done ? 'done' : 'todo'}">${c.done ? '✓' : '○'}</span>
             <div class="checklist-text-wrap">
-              <div>${c.text}</div>
-              ${!c.done && c.action ? `<button type="button" class="checklist-action-btn" onclick="toggleAcc('${c.action}', document.querySelector('.acc-item:has(#panel-${c.action}) .acc-header')); document.getElementById('panel-${c.action}')?.scrollIntoView({behavior:'smooth', block:'center'});">Edit Section →</button>` : ''}
+              <div>${esc(c.text)}</div>
+              ${!c.done && c.action ? `<button type="button" class="checklist-action-btn" data-checklist-action="${esc(c.action)}">Edit Section →</button>` : ''}
             </div>
           </div>
         `).join('');
@@ -4682,7 +4665,7 @@ ${r.header?.name || 'Candidate Name'}`
         const avatarEl = document.getElementById('nav-avatar');
         if (avatarEl && name) avatarEl.textContent = name[0].toUpperCase();
 
-        const adminEmails = ['admingetarole@gmail.com', 'lakshmisatyasrisri@gmail.com', 'hemasai@getarole.in'];
+        const adminEmails = ['admin@getarole.in'];
         if (userObj.email && adminEmails.includes(userObj.email.toLowerCase().trim())) {
           const crmLink = document.getElementById('nav-admin-crm-link');
           if (crmLink) crmLink.style.display = 'block';
@@ -4768,6 +4751,7 @@ ${r.header?.name || 'Candidate Name'}`
 
       toast('AI Co-Pilot is generating your high-impact ATS resume...');
 
+      let architectSucceeded = false;
       try {
         const res = await fetch('/api/ai/architect-resume', {
           method: 'POST',
@@ -4778,13 +4762,15 @@ ${r.header?.name || 'Candidate Name'}`
           const d = await res.json();
           if (d.resume) {
             R = { ...R, ...d.resume };
+            architectSucceeded = Boolean(d.resume.summary && d.resume.summary.text);
           }
         }
       } catch (err) {
         console.warn('Using client-side smart synthesis:', err);
       }
 
-      if (R.summary) {
+      if (!architectSucceeded) {
+        if (!R.summary) R.summary = {};
         R.summary.text = `${level === 'fresher' ? 'Motivated Computer Science graduate' : 'Results-driven ' + role} specializing in ${stack.split(',').slice(0, 3).join(', ')}. Proven track record architecting high-availability backends, reducing system latency, and deploying scalable distributed pipelines. Strong command of clean architecture and production engineering.`;
       }
 
@@ -4804,6 +4790,24 @@ ${r.header?.name || 'Candidate Name'}`
     window.gS = function(n) {
       if (n === 'ats') uAts();
     };
+
+    // Delegated click handler for dynamically rendered AI actions & checklist buttons
+    document.addEventListener('click', (ev) => {
+      const target = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+      if (!target) return;
+      if (target.dataset.applyBullet !== undefined) {
+        applyBulletVariation(target.dataset.applyBullet);
+      } else if (target.dataset.applySummary !== undefined) {
+        applySummaryOption(target.dataset.applySummary);
+      } else if (target.dataset.skillCategory !== undefined) {
+        addSkillSuggestionToResume(target.dataset.skillCategory, target.dataset.skillItems || '');
+      } else if (target.dataset.checklistAction) {
+        const action = target.dataset.checklistAction;
+        const headerEl = document.querySelector(`.acc-item:has(#panel-${action}) .acc-header`);
+        if (typeof toggleAcc === 'function') toggleAcc(action, headerEl);
+        document.getElementById(`panel-${action}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
     </script>
 </body>
 </html>

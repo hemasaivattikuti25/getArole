@@ -96,6 +96,7 @@ export async function logoutUser(purgeCandidateData = false) {
   
   localStorage.removeItem("getarole_user");
   localStorage.removeItem("firebase_uid");
+  localStorage.removeItem("firebase_id_token");
   localStorage.removeItem("getarole_username");
   localStorage.removeItem("getarole_auth_token");
   sessionStorage.removeItem("firebase_uid");
@@ -104,6 +105,7 @@ export async function logoutUser(purgeCandidateData = false) {
   if (purgeCandidateData) {
     localStorage.removeItem("getarole_profile");
     localStorage.removeItem("getarole_prefs");
+    localStorage.removeItem("getarole_cloud_prefs");
     localStorage.removeItem("getarole_resume_v2");
     localStorage.removeItem("getarole_resume_pdf");
     localStorage.removeItem("getarole_tracker");
@@ -122,31 +124,28 @@ export async function deleteAccount() {
   const user = auth.currentUser;
   const uid = (user && user.uid) || localStorage.getItem("firebase_uid") || sessionStorage.getItem("firebase_uid");
 
-  const SUPABASE_REST_URL = (window.APP_CONFIG && window.APP_CONFIG.SUPABASE_REST_URL) || "https://tgmhtlqcjgcjedlnthfk.supabase.co/rest/v1";
-  const SUPABASE_ANON_KEY = (window.APP_CONFIG && window.APP_CONFIG.SUPABASE_ANON_KEY) || "sb_publishable_ubfak-i16iK-jZCTpZIxTQ_9o10ZqDn";
+  let idToken = "";
+  if (user && typeof user.getIdToken === "function") {
+    try {
+      idToken = await user.getIdToken();
+    } catch (_) {}
+  }
+  if (!idToken) {
+    idToken = localStorage.getItem("firebase_id_token") || "";
+  }
 
-  // 1. Purge database records across Supabase Cloud tables directly in parallel & backend endpoint
+  // 1. Purge database records strictly via authenticated FastAPI GDPR endpoint
   if (uid && uid !== "guest_user") {
     try {
-      await Promise.allSettled([
-        fetch(`${SUPABASE_REST_URL}/user_profiles?firebase_uid=eq.${encodeURIComponent(uid)}`, {
-          method: 'DELETE',
-          headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` }
-        }),
-        fetch(`${SUPABASE_REST_URL}/user_preferences?firebase_uid=eq.${encodeURIComponent(uid)}`, {
-          method: 'DELETE',
-          headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` }
-        }),
-        fetch(`${SUPABASE_REST_URL}/user_resumes?firebase_uid=eq.${encodeURIComponent(uid)}`, {
-          method: 'DELETE',
-          headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` }
-        }),
-        fetch('/api/user/account', {
-          method: 'DELETE',
-          headers: { 'X-Firebase-UID': uid }
-        })
-      ]);
-      console.log(`[Account Deletion] Purged Supabase cloud data for UID: ${uid}`);
+      const headers = { "X-Firebase-UID": uid };
+      if (idToken) {
+        headers["Authorization"] = `Bearer ${idToken}`;
+      }
+      await fetch('/api/user/account', {
+        method: 'DELETE',
+        headers
+      });
+      console.log(`[Account Deletion] Purged backend cloud data for UID: ${uid}`);
     } catch (e) {
       console.warn('[Account Deletion] Database purge notice:', e);
     }
@@ -196,19 +195,23 @@ function persistUserSession(user) {
   const userData = {
     uid: user.uid,
     email: user.email,
-    displayName: user.displayName || user.email.split("@")[0],
+    displayName: user.displayName || (user.email ? user.email.split("@")[0] : "Candidate"),
     photoURL: user.photoURL || ""
   };
   localStorage.setItem("getarole_user", JSON.stringify(userData));
   localStorage.setItem("firebase_uid", user.uid);
   sessionStorage.setItem("firebase_uid", user.uid);
+  if (typeof user.getIdToken === "function") {
+    user.getIdToken().then((token) => {
+      if (token) localStorage.setItem("firebase_id_token", token);
+    }).catch(() => {});
+  }
 }
 
 /**
  * Global Auth State Listener
  */
 export function initAuthListener(onUserChanged) {
-  // Localhost mock user bypass has been removed for production readiness.
   onAuthStateChanged(auth, (user) => {
     if (user) {
       persistUserSession(user);
@@ -216,13 +219,14 @@ export function initAuthListener(onUserChanged) {
         onUserChanged({
           uid: user.uid,
           email: user.email,
-          displayName: user.displayName || user.email.split("@")[0],
+          displayName: user.displayName || (user.email ? user.email.split("@")[0] : "Candidate"),
           photoURL: user.photoURL || ""
         });
       }
     } else {
       localStorage.removeItem("getarole_user");
       localStorage.removeItem("firebase_uid");
+      localStorage.removeItem("firebase_id_token");
       sessionStorage.removeItem("firebase_uid");
       if (typeof onUserChanged === "function") {
         onUserChanged(null);

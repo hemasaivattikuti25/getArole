@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Mail, ShieldCheck, Sparkles, CheckCircle2 } from "lucide-react";
+import { Mail, ShieldCheck, CheckCircle2 } from "lucide-react";
 
 export default function Footer() {
   return (

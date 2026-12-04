@@ -12,11 +12,15 @@ export const apiClient = axios.create({
   timeout: 30000,
 });
 
-// Request Interceptor: Attach Auth Tokens if available
+// Request Interceptor: Attach Firebase ID token / UID if available
 apiClient.interceptors.request.use(
   (config) => {
     if (typeof window !== 'undefined') {
+      const idToken = localStorage.getItem('firebase_id_token');
       const uid = localStorage.getItem('firebase_uid');
+      if (idToken) {
+        config.headers['Authorization'] = `Bearer ${idToken}`;
+      }
       if (uid) {
         config.headers['X-Firebase-UID'] = uid;
       }

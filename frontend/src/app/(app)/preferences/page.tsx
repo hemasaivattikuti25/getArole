@@ -2,10 +2,12 @@
 
 import React, { useState, useEffect } from "react";
 import { 
-  User, Mail, Phone, MapPin, ShieldAlert, LogOut, CheckCircle2, 
-  Trash2, Download, RefreshCw, Sparkles, Building, Briefcase, DollarSign,
-  Sliders, ShieldCheck, KeyRound
+  User, ShieldAlert, LogOut, CheckCircle2, 
+  Trash2, Download, RefreshCw, Briefcase,
+  ShieldCheck,
 } from "lucide-react";
+import { deleteUser } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 import { useAuth } from "@/providers/auth-provider";
 import { apiClient } from "@/lib/api-client";
 
@@ -182,19 +184,28 @@ export default function AccountSettingsPage() {
   const handlePermanentAccountDelete = async () => {
     setIsDeleting(true);
     try {
-      if (typeof window !== "undefined" && (window as unknown as { getAroleSync?: { purgeAllDataAndAccount: () => Promise<void> } }).getAroleSync) {
-        await (window as unknown as { getAroleSync: { purgeAllDataAndAccount: () => Promise<void> } }).getAroleSync.purgeAllDataAndAccount();
+      const legacySync = (window as unknown as {
+        getAroleSync?: { deleteUserAccount?: () => Promise<unknown> };
+      }).getAroleSync;
+      if (legacySync?.deleteUserAccount) {
+        await legacySync.deleteUserAccount();
       } else {
-        localStorage.clear();
-        sessionStorage.clear();
+        await apiClient.delete("/user/account");
+        if (auth.currentUser) {
+          try {
+            await deleteUser(auth.currentUser);
+          } catch (fbErr) {
+            console.warn("Firebase user deletion notice:", fbErr);
+          }
+        }
       }
+      localStorage.clear();
+      sessionStorage.clear();
       await logout();
       window.location.replace("/?account_deleted=1");
     } catch (err) {
       console.error("Account deletion error:", err);
-      localStorage.clear();
-      sessionStorage.clear();
-      window.location.replace("/?account_deleted=1");
+      alert("Could not complete account deletion. Please ensure you are signed in and try again.");
     } finally {
       setIsDeleting(false);
       setShowDeleteModal(false);

@@ -39,7 +39,7 @@ jobs:
 
       - name: Run Bandit SAST Security Scan
         run: |
-          bandit -r core/ services/ scrapers/ web/ -ll -ii -x tests/,venv/ || true
+          bandit -r backend/ -ll -ii -x tests/,venv/ || true
 
       - name: Run Pip-Audit Dependency Vulnerability Scan
         run: |
@@ -71,21 +71,27 @@ jobs:
           pip install -r requirements.txt
           pip install pytest pytest-asyncio pytest-cov
 
-      - name: Execute Full Master Test Suite
-        continue-on-error: true
+      - name: Set up Node.js & Build Frontend Static Export
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/package.json
+
+      - name: Build Frontend Export
+        run: |
+          cd frontend
+          npm ci
+          npm run build
+
+      - name: Execute Unit & Integration Test Suites
         env:
           APP_ENV: testing
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
           NVIDIA_NIM_API_KEY: ${{ secrets.NVIDIA_NIM_API_KEY }}
         run: |
-          pytest tests/test_sdet_coverage_hardening.py \
-                 tests/test_business_logic.py \
-                 tests/test_owasp_security.py \
-                 tests/test_api_edge_cases.py \
-                 tests/test_extraction_data_quality.py \
-                 --ignore=tests/test_playwright_e2e_ui.py \
-                 -v --tb=short || echo "⚠️ Some tests failed — see report above"
+          pytest tests/unit tests/integration -v --tb=short
 
   # ── 3. Container Build & Aqua Trivy CVE Vulnerability Scan ───────────────────
   container-security:

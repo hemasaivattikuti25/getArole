@@ -1736,12 +1736,17 @@ Sincerely,
 
       const dateStr = (CL.date_month && CL.date_year) ? `${CL.date_month} ${CL.date_year}` : (CL.date_year || 'Current Date');
 
+      const emailHref = safeHref(email, true);
+      const liHref = safeHref(linkedin);
+      const ghHref = safeHref(github);
+      const poHref = safeHref(portfolio);
+
       const contactBadges = [
-        phone,
-        email ? `<a href="mailto:${email}">${email}</a>` : '',
-        linkedin ? `<a href="${linkedin.startsWith('http') ? linkedin : 'https://' + linkedin}" target="_blank" rel="noopener noreferrer">${linkedin.replace(/^https?:\/\//, '')}</a>` : '',
-        github ? `<a href="${github.startsWith('http') ? github : 'https://' + github}" target="_blank" rel="noopener noreferrer">${github.replace(/^https?:\/\//, '')}</a>` : '',
-        portfolio ? `<a href="${portfolio.startsWith('http') ? portfolio : 'https://' + portfolio}" target="_blank" rel="noopener noreferrer">${portfolio.replace(/^https?:\/\//, '')}</a>` : ''
+        phone ? esc(phone) : '',
+        email && emailHref !== '#' ? `<a href="${esc(emailHref)}">${esc(email)}</a>` : '',
+        linkedin && liHref !== '#' ? `<a href="${esc(liHref)}" target="_blank" rel="noopener noreferrer">${esc(linkedin.replace(/^https?:\/\//, ''))}</a>` : '',
+        github && ghHref !== '#' ? `<a href="${esc(ghHref)}" target="_blank" rel="noopener noreferrer">${esc(github.replace(/^https?:\/\//, ''))}</a>` : '',
+        portfolio && poHref !== '#' ? `<a href="${esc(poHref)}" target="_blank" rel="noopener noreferrer">${esc(portfolio.replace(/^https?:\/\//, ''))}</a>` : ''
       ].filter(Boolean).join(' &bull; ');
 
       const bodyContent = (CL.body || COVER_LETTER_PRESETS.professional)
@@ -1777,7 +1782,24 @@ Sincerely,
     }
 
     function esc(s) {
-      return (s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function safeHref(raw, isEmail = false) {
+      if (!raw || typeof raw !== 'string') return '#';
+      const trimmed = raw.trim();
+      if (!trimmed) return '#';
+      if (isEmail) {
+        return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(trimmed) ? 'mailto:' + encodeURIComponent(trimmed) : '#';
+      }
+      const normalized = /^https?:\/\//i.test(trimmed)
+        ? trimmed
+        : (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(trimmed) && !trimmed.includes(':') ? 'https://' + trimmed : trimmed);
+      try {
+        const u = new URL(normalized);
+        if (u.protocol === 'http:' || u.protocol === 'https:') return u.toString();
+      } catch (_) {}
+      return '#';
     }
 
     function scale() {
@@ -1904,7 +1926,7 @@ Sincerely,
         const avatarEl = document.getElementById('nav-avatar');
         if (avatarEl && name) avatarEl.textContent = name[0].toUpperCase();
 
-        const adminEmails = ['admingetarole@gmail.com', 'lakshmisatyasrisri@gmail.com', 'hemasai@getarole.in'];
+        const adminEmails = ['admin@getarole.in'];
         if (userObj.email && adminEmails.includes(userObj.email.toLowerCase().trim())) {
           const crmLink = document.getElementById('nav-admin-crm-link');
           if (crmLink) crmLink.style.display = 'block';

@@ -6,25 +6,16 @@ import { useRouter } from "next/navigation";
 import { 
   Sparkles, 
   Building2, 
-  MapPin, 
-  ArrowRight, 
-  CheckCircle2, 
   Clock, 
   Bookmark, 
-  ExternalLink,
   Plus,
   Trash2,
-  TrendingUp,
   Search,
-  FileText,
-  Compass,
   User,
   Check,
-  X,
   ChevronRight,
-  Briefcase
 } from "lucide-react";
-import { useJobs } from "../explore/hooks/useJobs";
+import { useJobs } from "@/hooks/useJobs";
 import { Job } from "@/lib/types";
 import { extractSkillStrings } from "@/lib/skills-utils";
 import JobDrawer from "../explore/components/JobDrawer";

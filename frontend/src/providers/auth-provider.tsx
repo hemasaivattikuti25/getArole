@@ -76,11 +76,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         photoURL: fbUser.photoURL,
       };
       setUser(authUser);
+      localStorage.setItem("firebase_uid", fbUser.uid);
       localStorage.setItem("getarole_user", JSON.stringify(authUser));
+      let token = "";
+      try {
+        token = await fbUser.getIdToken();
+        if (token) {
+          localStorage.setItem("firebase_id_token", token);
+        }
+      } catch {}
 
       // Attempt background cloud sync
       try {
-        const headers = { "X-Firebase-UID": fbUser.uid };
+        const headers: Record<string, string> = { "X-Firebase-UID": fbUser.uid };
+        if (token) {
+          headers["Authorization"] = `Bearer ${token}`;
+        }
         const [pRes, profRes] = await Promise.all([
           fetch("/api/user/preferences", { headers }).catch(() => null),
           fetch("/api/user/profile", { headers }).catch(() => null),
@@ -88,7 +99,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (pRes && pRes.ok) {
           const p = await pRes.json();
           if (p && Object.keys(p).length > 0) {
-            localStorage.setItem("getarole_cloud_prefs", JSON.stringify(p));
+            localStorage.setItem("getarole_prefs", JSON.stringify(p));
           }
         }
         if (profRes && profRes.ok) {
@@ -101,20 +112,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         console.warn("Cloud hydration warning:", e);
       }
     } else {
-      // Check localStorage for offline/demo sessions
-      const localUser = localStorage.getItem("getarole_user");
-      const localPrefs = localStorage.getItem("getarole_cloud_prefs");
-      if (localUser) {
-        try {
-          setUser(JSON.parse(localUser));
-        } catch {
-          setUser(null);
-        }
-      } else if (localPrefs) {
-        setUser({ uid: "local-user", displayName: "Candidate" });
-      } else {
-        setUser(null);
-      }
+      localStorage.removeItem("firebase_id_token");
+      localStorage.removeItem("firebase_uid");
+      localStorage.removeItem("getarole_user");
+      setUser(null);
     }
     setLoading(false);
   };
@@ -171,8 +172,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await signOut(auth);
     } catch {}
     setUser(null);
-    localStorage.removeItem("getarole_user");
-    localStorage.removeItem("getarole_cloud_prefs");
+    localStorage.removeItem("firebase_id_token");
+    localStorage.removeItem("firebase_uid");
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith("getarole_")) {
+        localStorage.removeItem(key);
+      }
+    }
   };
 
   return (

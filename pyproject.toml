@@ -1,0 +1,10 @@
+[project]
+name = "getarole"
+version = "2.0.0"
+description = "getArole AI — Enterprise Job Discovery & Intelligent Talent Evaluation Platform"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["backend", "."]
+asyncio_mode = "auto"

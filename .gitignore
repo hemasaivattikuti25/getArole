@@ -35,9 +35,11 @@ dist/
 *.egg-info/
 .pytest_cache/
 .ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
 
-# Scratch & Local Logs
-scratch/
+# Local Logs & Temp Files
 deep_audit.txt
 onboarding_log.txt
 checkpoint_run_state.json

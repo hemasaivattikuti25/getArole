@@ -13,10 +13,19 @@ import {
   Search,
   Eye
 } from "lucide-react";
-import { useJobs } from "../explore/hooks/useJobs";
+import { useJobs } from "@/hooks/useJobs";
 import { extractSkillStrings } from "@/lib/skills-utils";
+import { safeExternalUrl } from "@/lib/url-utils";
 import { Job } from "@/lib/types";
 import JobDrawer from "../explore/components/JobDrawer";
+
+function skillMatchesText(skill: string, text: string): boolean {
+  const clean = skill.trim().toLowerCase();
+  if (!clean) return false;
+  const escaped = clean.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(`(?<![a-z0-9_#+.])${escaped}(?![a-z0-9_#+.])`, "i");
+  return pattern.test(text);
+}
 
 export default function MatchesPage() {
   const { jobs, loading } = useJobs();
@@ -85,13 +94,15 @@ export default function MatchesPage() {
     }
 
     const matched = userSkills.filter(
-      (s) => typeof s === "string" && s.trim().length > 0 && jobText.includes(s.toLowerCase())
+      (s) => typeof s === "string" && skillMatchesText(s, jobText)
     );
-    const missing = userSkills
-      .filter((s) => typeof s === "string" && s.trim().length > 0 && !jobText.includes(s.toLowerCase()))
-      .slice(0, 3);
+    const userSkillText = userSkills.join(" ").toLowerCase();
+    const requiredSkills = jobSkills.length > 0 ? jobSkills : [];
+    const missing = requiredSkills
+      .filter((s) => typeof s === "string" && s.trim().length > 0 && !skillMatchesText(s, userSkillText))
+      .slice(0, 5);
 
-    const relevantTargetCount = jobSkills.length > 0 ? jobSkills.length : Math.min(5, userSkills.length);
+    const relevantTargetCount = requiredSkills.length > 0 ? requiredSkills.length : Math.min(5, userSkills.length);
     const calculatedScore = matched.length === 0 
       ? 0 
       : Math.min(99, Math.round((matched.length / relevantTargetCount) * 100));
@@ -374,7 +385,7 @@ export default function MatchesPage() {
                     <span>View JD</span>
                   </button>
                   <a
-                    href={job.url}
+                    href={safeExternalUrl(job.url)}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}

@@ -1,11 +1,18 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useCallback } from "react";
 import { 
   Users, Search, Download, 
   CheckCircle2, Clock, Briefcase, Mail, Phone,
-  Sparkles, ArrowUpRight, X, ChevronRight
+  Sparkles, ArrowUpRight, X, ChevronRight, Lock
 } from "lucide-react";
+import { safeExternalUrl } from "@/lib/url-utils";
+
+function csvSafeCell(val: unknown): string {
+  const s = String(val ?? "");
+  const neutralized = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  return `"${neutralized.replace(/"/g, '""')}"`;
+}
 
 interface Candidate {
   id: string;
@@ -29,43 +36,62 @@ export default function CrmPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("All");
   const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(null);
+  const [adminKey, setAdminKey] = useState<string>("");
+  const [authError, setAuthError] = useState<string>("");
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  const loadCrmUsers = useCallback(async (keyToUse: string) => {
+    const cleaned = keyToUse.trim();
+    if (!cleaned) {
+      setAuthError("Enter your Admin API Key to load CRM records.");
+      return;
+    }
+    setIsLoading(true);
+    setAuthError("");
+    try {
+      const res = await fetch("/api/admin/crm/users", {
+        headers: { "X-Admin-Key": cleaned },
+      });
+      if (!res.ok) {
+        setAuthError(res.status === 403 ? "Access denied: invalid Admin API Key." : `CRM load error (HTTP ${res.status})`);
+        setCandidates([]);
+        return;
+      }
+      const payload = (await res.json()) as { users?: Array<Record<string, unknown>> };
+      const mapped: Candidate[] = (payload.users || []).map((u, idx) => ({
+        id: String(u.id || u.firebase_uid || `cand_${idx}`),
+        name: String(u.name || "Candidate"),
+        email: String(u.email || ""),
+        phone: String(u.phone || ""),
+        role: String(u.target_role || u.headline || "Software Engineer"),
+        location: String(u.location || "India"),
+        skills: Array.isArray(u.skills) ? u.skills.map(String) : [],
+        matchScore: u.has_resume ? 90 : 70,
+        status: "Applied",
+        dateApplied: String(u.updated_at || u.created_at || new Date().toISOString()).slice(0, 10),
+        experienceYears: Array.isArray(u.experience) ? u.experience.length : 0,
+        bio: String(u.resume_raw_text || u.headline || "Registered candidate profile."),
+        linkedin: typeof u.linkedin === "string" ? u.linkedin : undefined,
+        github: typeof u.github === "string" ? u.github : undefined,
+      }));
+      sessionStorage.setItem("crm_admin_key", cleaned);
+      setCandidates(mapped);
+    } catch {
+      setAuthError("Network error contacting /api/admin/crm/users.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
   React.useEffect(() => {
     try {
-      const stored = localStorage.getItem("getarole_candidates");
-      if (stored) {
-        setCandidates(JSON.parse(stored));
-      } else {
-        const prof = localStorage.getItem("getarole_profile");
-        if (prof) {
-          const p = JSON.parse(prof);
-          if (p.name) {
-            const selfCandidate: Candidate = {
-              id: "cand_self",
-              name: p.name,
-              email: p.email || "candidate@getarole.in",
-              phone: p.phone || "",
-              role: p.headline || "Software Engineer",
-              location: p.location || p.city || "India",
-              skills: p.skills || [],
-              matchScore: 95,
-              status: "Applied",
-              dateApplied: new Date().toISOString().slice(0, 10),
-              experienceYears: 3,
-              bio: p.summary || "Full-stack software engineer with expertise across modern web and cloud architecture.",
-              linkedin: p.links?.linkedin,
-              github: p.links?.github
-            };
-            setCandidates([selfCandidate]);
-            return;
-          }
-        }
-        setCandidates([]);
+      const savedKey = sessionStorage.getItem("crm_admin_key") || "";
+      if (savedKey) {
+        setAdminKey(savedKey);
+        loadCrmUsers(savedKey);
       }
-    } catch {
-      setCandidates([]);
-    }
-  }, []);
+    } catch {}
+  }, [loadCrmUsers]);
 
   // Filtered list
   const filteredCandidates = useMemo(() => {
@@ -101,8 +127,17 @@ export default function CrmPage() {
 
   function handleExportCsv() {
     const headers = ["Name,Role,Email,Phone,Location,MatchScore,Status,DateApplied"];
-    const rows = filteredCandidates.map(c => 
-      `"${c.name}","${c.role}","${c.email}","${c.phone}","${c.location}",${c.matchScore},"${c.status}","${c.dateApplied}"`
+    const rows = filteredCandidates.map((c) =>
+      [
+        csvSafeCell(c.name),
+        csvSafeCell(c.role),
+        csvSafeCell(c.email),
+        csvSafeCell(c.phone),
+        csvSafeCell(c.location),
+        c.matchScore,
+        csvSafeCell(c.status),
+        csvSafeCell(c.dateApplied),
+      ].join(",")
     );
     const csvContent = [headers, ...rows].join("\n");
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
@@ -138,7 +173,28 @@ export default function CrmPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="password"
+                value={adminKey}
+                onChange={(e) => setAdminKey(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && loadCrmUsers(adminKey)}
+                placeholder="Admin API Key"
+                className="pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => loadCrmUsers(adminKey)}
+              disabled={isLoading}
+              className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition-colors disabled:opacity-60"
+            >
+              {isLoading ? "Loading..." : "Load CRM"}
+            </button>
+          </div>
           <button
             onClick={handleExportCsv}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 shadow-2xs transition-colors"
@@ -148,6 +204,12 @@ export default function CrmPage() {
           </button>
         </div>
       </div>
+
+      {authError && (
+        <div className="mb-6 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+          {authError}
+        </div>
+      )}
 
       {/* ── Metric Cards Grid ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -411,9 +473,9 @@ export default function CrmPage() {
                 <div className="mb-6">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Professional Profiles</h3>
                   <div className="flex gap-2">
-                    {selectedCandidate.linkedin && (
+                    {selectedCandidate.linkedin && safeExternalUrl(selectedCandidate.linkedin) !== "#" && (
                       <a
-                        href={selectedCandidate.linkedin}
+                        href={safeExternalUrl(selectedCandidate.linkedin)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold"
@@ -422,9 +484,9 @@ export default function CrmPage() {
                         <ArrowUpRight className="w-3.5 h-3.5" />
                       </a>
                     )}
-                    {selectedCandidate.github && (
+                    {selectedCandidate.github && safeExternalUrl(selectedCandidate.github) !== "#" && (
                       <a
-                        href={selectedCandidate.github}
+                        href={safeExternalUrl(selectedCandidate.github)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold"
